@@ -49,6 +49,34 @@ test('published stories have crawlable pages and are reused in the homepage and 
   }
 });
 
+test('historical internship milestones are standalone entries in the News timeline', () => {
+  const archive = load('news/index.html');
+  const timeline = archive.match(/<section id="timeline"[\s\S]*?<\/section>/)?.[0];
+  assert.ok(timeline);
+  const milestones = [
+    '2026-06-21-summer-internship-kickoff',
+    '2025-08-02-summer-internship-final-presentations',
+    '2025-05-31-summer-internship-kickoff',
+    '2024-04-01-first-summer-internship-announced',
+  ];
+  const positions = milestones.map(slug => timeline.indexOf(`href="${slug}/"`));
+  assert.ok(positions.every(p => p >= 0), 'Missing historical milestone in the News listing');
+  assert.deepEqual(positions, [...positions].sort((a, b) => a - b));
+});
+
+test('LinkedIn announcements appear in the timeline and keep their source links', () => {
+  const timeline = load('news/index.html').match(/<section id="timeline"[\s\S]*?<\/section>/)?.[0];
+  assert.ok(timeline);
+  for (const [slug, activity] of [
+    ['2026-05-31-ds4cabs-internship-website-launch', '7466894008016072704'],
+    ['2026-06-08-summer-internship-cohort-announced', '7469765218932441088'],
+    ['2026-08-03-summer-internship-peer-learning', '7490076855874789376'],
+  ]) {
+    assert.ok(timeline.includes(`href="${slug}/"`), `Missing LinkedIn story: ${slug}`);
+    assert.ok(load(`news/${slug}/index.html`).includes(`linkedin.com/feed/update/urn:li:activity:${activity}`));
+  }
+});
+
 test('winter internship story introduces each confirmed pair using public profiles', () => {
   const article = load('news/2026-11-29-winter-internship/index.html');
   const pairs = [
