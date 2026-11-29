@@ -76,6 +76,16 @@ test('winter internship story introduces the five program team members', () => {
   }
 });
 
+test('winter internship story links the previous summer cohorts in newest-first order', () => {
+  const article = load('news/2026-11-29-winter-internship/index.html');
+  const history = article.match(/<h2>Program history<\/h2>([\s\S]*?)<h2>/)?.[1];
+  assert.ok(history, 'Missing program history');
+  const cohortYears = [...history.matchAll(/<h3>Summer (\d{4})<\/h3>/g)].map(m => m[1]);
+  assert.deepEqual(cohortYears, ['2026', '2025', '2024']);
+  assert.match(history, /August 29–30/);
+  for (const year of cohortYears) assert.ok(history.includes(`cohort.html?year=${year}`));
+});
+
 test('winter internship story links to public program and practical resources', () => {
   const article = load('news/2026-11-29-winter-internship/index.html');
   assert.match(article, /<h2>Public resources<\/h2>/);

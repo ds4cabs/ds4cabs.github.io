@@ -26,6 +26,22 @@ Each pair will define a question that fits the program, identify suitable data a
 
 The final deliverable is a **one-page flyer or poster**. It will explain the project question, show the workflow, and summarize the findings or lessons in a way that someone outside the project can follow.
 
+## Program history
+
+The 2026 winter cohort is the first winter edition of a program that began with summer internships. Earlier cohorts helped establish the format used today: a mentor-guided project and a chance to share the work with the CABS community.
+
+### Summer 2026
+
+The [2026 summer program](https://ds4cabs.github.io/news/2026-06-15-summer-internship-program/) held its kickoff on **June 21**, followed by [final presentations on August 29–30](https://ds4cabs.github.io/news/2026-08-30-summer-internship-final-presentations/). Projects covered areas such as target discovery, clinical trial design, and drug repurposing. The [summer awards recap](https://ds4cabs.github.io/news/2026-09-27-summer-internship-awards/) records the Award of Excellence, Outstanding Achievement Award, and Rising Star Award. [Explore the 2026 cohort](https://ds4cabs.github.io/cohort.html?year=2026).
+
+### Summer 2025
+
+The program held its **May 31 kickoff** and **August 2 final presentations**. Interns developed AI tools for drug discovery and development, including a target-finding agent and Efficacy Lens, a tool for comparing clinical trial publications. Learn more in the [official CABS project showcase](https://www.cabsweb.org/internship/) and the [BioPacific program archive](https://www.biopacificconference.org/2025-intern-program/), or [meet the 2025 cohort](https://ds4cabs.github.io/cohort.html?year=2025).
+
+### Summer 2024
+
+CABS introduced its summer data science internship in 2024, pairing students with professional mentors for biopharma projects. The [BioPacific archive](https://www.biopacificconference.org/2024-internship-copy/) profiles early participants Minji Kim and Linda Sun. [Browse the 2024 cohort](https://ds4cabs.github.io/cohort.html?year=2024).
+
 ## Public resources
 
 - **Meet the community:** Browse the [2026 cohort](https://ds4cabs.github.io/cohort.html?year=2026), the [DS4CABS mentor directory](https://ds4cabs.github.io/mentor.html), and the [2026 summer internship awards recap](https://ds4cabs.github.io/news/2026-09-27-summer-internship-awards/).
