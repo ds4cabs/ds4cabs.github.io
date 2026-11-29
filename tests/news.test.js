@@ -48,3 +48,42 @@ test('published stories have crawlable pages and are reused in the homepage and 
     assert.match(article, /href="\.\.\/">All news<\/a>/);
   }
 });
+
+test('winter internship story introduces each confirmed pair using public profiles', () => {
+  const article = load('news/2026-11-29-winter-internship/index.html');
+  const pairs = [
+    ['akshaya-marri', 'yuntao-zhang'],
+    ['esi-twi-tawiah', 'rakesh-pai'],
+    ['ziwei-he', 'yongli-shan'],
+  ];
+  const paragraphs = [...article.matchAll(/<li>([\s\S]*?)<\/li>/g)].map(m => m[1]);
+  for (const [intern, mentor] of pairs) {
+    const urls = [intern, mentor].map(slug => `https://ds4cabs.github.io/people/${slug}.html`);
+    assert.ok(paragraphs.some(row => urls.every(url => row.includes(url))), `Missing pair: ${intern} and ${mentor}`);
+  }
+  assert.match(article, /one-page flyer or poster/);
+  assert.doesNotMatch(article, /mailto:|linear\.app|drive\.google\.com/);
+});
+
+test('winter internship story introduces the five program team members', () => {
+  const article = load('news/2026-11-29-winter-internship/index.html');
+  const team = article.match(/<h2>Program team<\/h2>\s*<ul>([\s\S]*?)<\/ul>/)?.[1];
+  assert.ok(team, 'Missing program team biographies');
+  const entries = [...team.matchAll(/<li>([\s\S]*?)<\/li>/g)].map(m => m[1]);
+  assert.equal(entries.length, 5);
+  for (const name of ['Lena', 'Doris', 'Zhiqing Wang', 'Zuolin Cheng', 'Jingrui Mu']) {
+    assert.ok(entries.some(row => row.includes(name) && /href="https:\/\//.test(row)), `Missing linked bio: ${name}`);
+  }
+});
+
+test('winter internship story links to public program and practical resources', () => {
+  const article = load('news/2026-11-29-winter-internship/index.html');
+  assert.match(article, /<h2>Public resources<\/h2>/);
+  for (const url of [
+    'https://ds4cabs.github.io/#projects',
+    'https://github.com/ds4cabs/CABS-Data-Science-Summer-Internship-Program',
+    'https://docs.github.com/en/account-and-profile/how-tos/profile-customization/managing-your-profile-readme',
+    'https://docs.github.com/en/pull-requests/how-tos/create-pull-requests/creating-a-pull-request',
+    'https://mermaid.js.org/syntax/flowchart.html',
+  ]) assert.ok(article.includes(`href="${url}"`), `Missing link: ${url}`);
+});
