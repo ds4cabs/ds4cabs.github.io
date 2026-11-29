@@ -21,13 +21,29 @@ test('published stories have crawlable pages and are reused in the homepage and 
   assert.equal(result.status, 0, result.error?.message || result.stderr || result.stdout);
   const home = load('index.html').split('<!-- NEWS:START -->')[1].split('<!-- NEWS:END -->')[0];
   const archive = load('news/index.html');
-  const posts = [...archive.matchAll(/href="(\d{4}-\d{2}-\d{2}-[a-z0-9-]+)\/"/g)].map((m) => m[1]);
-  assert.ok(posts.length >= 3);
+  assert.match(archive, /CABS IT &amp; Data Science Committee/);
+  assert.match(archive, /Programs &amp; initiatives/);
+  assert.match(archive, /Featured news/);
+  const timeline = archive.match(/<section id="timeline"[\s\S]*?<\/section>/)?.[0];
+  assert.ok(timeline, 'Chronological timeline is missing');
+  assert.doesNotMatch(timeline, /class="news-card/);
+  const entries = [...timeline.matchAll(/<article class="news-row">[\s\S]*?<\/article>/g)];
+  assert.ok(entries.length > 0);
+  for (const [row] of entries) {
+    assert.match(row, /<time datetime="\d{4}-\d{2}-\d{2}">/);
+    const summary = row.match(/<p class="news-summary">([^<]+)<\/p>/)?.[1];
+    assert.ok(summary && summary.length <= 125, 'Each timeline summary must be brief');
+  }
+  const posts = [...timeline.matchAll(/href="(\d{4}-\d{2}-\d{2}-[a-z0-9-]+)\/"/g)].map((m) => m[1]);
+  const sources = fs.readdirSync(path.join(root, 'news/posts')).filter(p => p.endsWith('.md')).map(p => p.slice(0, -3));
+  assert.deepEqual([...posts].sort(), sources.sort());
+  assert.doesNotMatch(archive, /mail\.google\.com|Goodstack|Life Sciences Verification Program/);
   assert.deepEqual(posts.map((p) => p.slice(0, 10)), posts.map((p) => p.slice(0, 10)).sort().reverse());
   assert.deepEqual([...home.matchAll(/href="news\/(\d{4}-\d{2}-\d{2}-[a-z0-9-]+)\/"/g)].map((m) => m[1]), posts.slice(0, 3));
   for (const slug of posts) {
     const article = load(`news/${slug}/index.html`);
     assert.match(article, /<article\b/);
+    assert.doesNotMatch(article, /mail\.google\.com|Goodstack|Life Sciences Verification Program/);
     assert.ok(article.includes(`https://ds4cabs.github.io/news/${slug}/`));
     assert.match(article, /href="\.\.\/">All news<\/a>/);
   }

@@ -28,9 +28,12 @@ def posts():
             if not delimiter or key in fields or not value.strip():
                 raise ValueError(f'{source.name}: invalid or duplicate metadata field: {key}')
             fields[key] = value.strip()
+        featured = fields.pop('featured', 'false')
+        if featured not in {'true', 'false'}:
+            raise ValueError(f'{source.name}: featured must be true or false')
         if fields.keys() != {'title', 'category', 'summary'} or not body.strip():
             raise ValueError(f'{source.name}: title, category, summary and body are required')
-        yield {**fields, 'slug': source.stem, 'date': date.fromisoformat(source.stem[:10]), 'html': MARKDOWN.render(body)}
+        yield {**fields, 'featured': featured == 'true', 'slug': source.stem, 'date': date.fromisoformat(source.stem[:10]), 'html': MARKDOWN.render(body)}
 
 
 def metadata(post):
@@ -38,12 +41,21 @@ def metadata(post):
     return f'<p class="news-meta"><span>{escape(post["category"])}</span> · <time datetime="{day.isoformat()}">{day:%B} {day.day}, {day.year}</time></p>'
 
 
-def card(post, prefix='', featured=False):
-    css = 'news-card news-featured' if featured else 'news-card'
-    heading = 'h2' if featured else 'h3'
-    return (f'<article class="{css}">{metadata(post)}\n'
-            f'  <{heading}><a href="{prefix}{post["slug"]}/">{escape(post["title"])}</a></{heading}>\n'
+def card(post, prefix=''):
+    return (f'<article class="news-card">{metadata(post)}\n'
+            f'  <h3><a href="{prefix}{post["slug"]}/">{escape(post["title"])}</a></h3>\n'
             f'  <p>{escape(post["summary"])}</p>\n</article>')
+
+
+def timeline_row(post):
+    day = post['date']
+    return f'''<article class="news-row">
+  <div class="news-row-meta"><time datetime="{day.isoformat()}">{day:%b} {day.day}, {day.year}</time><span>{escape(post['category'])}</span></div>
+  <div>
+    <h3><a href="{post['slug']}/">{escape(post['title'])}</a></h3>
+    <p class="news-summary">{escape(post['summary'])}</p>
+  </div>
+</article>'''
 
 
 def shell(home, prefix, title, summary, route, body, archive=False):
@@ -98,10 +110,31 @@ def outputs():
     updated, count = MARKERS.subn(lambda _: block, home)
     if count != 1: raise ValueError('Homepage must contain exactly one NEWS marker pair')
     yield ROOT / 'index.html', updated
-    intro = 'Internship announcements, project releases, workshop recaps, and awards from DS4CABS.'
-    archive = f'<header class="news-heading"><h1>DS4CABS News</h1><p>{intro}</p></header>\n' + card(news[0], featured=True)
-    if len(news) > 1:
-        archive += '\n<section class="news-archive" aria-labelledby="older-news"><h2 id="older-news">Earlier updates</h2>\n' + '\n'.join(card(p) for p in news[1:]) + '\n</section>'
+    intro = 'Public announcements, events, and milestones from the CABS IT & Data Science Committee.'
+    featured = [p for p in news if p['featured']][:3] or news[:1]
+    archive = f'''<header class="news-heading">
+  <p class="news-meta"><span>CABS IT &amp; Data Science Committee</span></p>
+  <h1>DS4CABS News &amp; Milestones</h1>
+  <p>Updates from the committee on CABS digital infrastructure, data science education, and AI in the life sciences. Co-chairs: Shicheng Guo and Zuolin Cheng.</p>
+  <nav class="news-jump" aria-label="On this page"><a href="#featured-news">Featured news</a><a href="#timeline">Timeline</a><a href="#programs">Programs &amp; initiatives</a></nav>
+</header>
+<section aria-labelledby="featured-news">
+  <h2 id="featured-news">Featured news</h2>
+  <ul class="news-feature-links">\n'''
+    archive += '\n'.join(
+        f'<li><a href="./{p["slug"]}/">{escape(p["title"])}</a></li>' for p in featured
+    ) + '\n</ul>\n</section>'
+    archive += '\n<section id="timeline" class="news-archive" aria-labelledby="timeline-heading"><h2 id="timeline-heading">Chronological timeline</h2>\n' + '\n'.join(timeline_row(p) for p in news) + '\n</section>'
+    archive += '''
+<section id="programs" class="news-archive" aria-labelledby="programs-heading">
+  <h2 id="programs-heading">Programs &amp; initiatives</h2>
+  <ul class="news-feature-links">
+    <li><a href="../cohort.html">Data Science Internship cohorts</a> — Meet interns and explore their projects.</li>
+    <li><a href="../index.html#projects">DS4CABS open-source projects</a> — Browse software and resources for biopharma.</li>
+    <li><a href="https://github.com/ds4cabs/cabs-ai-digital-productivity-series">AI Digital Productivity Series</a> — Find practical AI workflows and learning materials.</li>
+    <li><a href="https://www.cabsweb.org/">CABS website</a> — Find society-wide programs, events, and member resources.</li>
+  </ul>
+</section>'''
     yield ROOT / 'news/index.html', shell(home, '../', 'News', intro, 'news/', archive, archive=True)
     for post in news:
         slug = post['slug']

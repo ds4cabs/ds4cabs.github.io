@@ -134,7 +134,7 @@ Categories used today:
 
 ## Publishing news
 
-Add a dated Markdown file to `news/posts/` using `YYYY-MM-DD-short-slug.md`. Copy an existing post for the `title`, `category`, and `summary` fields, followed by the article text. Use absolute HTTPS URLs for links and images. Put only approved public material in this repository, even on draft pull requests.
+Add a dated Markdown file to `news/posts/` using `YYYY-MM-DD-short-slug.md`. Copy an existing post for the `title`, `category`, and `summary` fields, followed by the article text. Add `featured: true` to highlight a story; the three newest marked stories appear in Featured News, while the timeline includes every published post. Use absolute HTTPS URLs for links and images. Put only approved public material in this repository, even on draft pull requests.
 
 ```bash
 python3 -m pip install -r scripts/news-requirements.txt

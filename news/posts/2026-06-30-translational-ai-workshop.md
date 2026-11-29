@@ -1,7 +1,8 @@
 ---
 title: CABS recaps its Translational AI in Biomedicine workshop
 category: Workshops
-summary: The CABS recap looks back at a workshop on how AI can move from discovery toward real-world use in biomedicine.
+summary: The May 30 workshop covered practical uses of AI in biomedicine.
+featured: true
 ---
 CABS held **Translational AI in Biomedicine: From Discovery to Real-World Impact** on May 30, 2026. Its June recap is available on the main CABS website.
 

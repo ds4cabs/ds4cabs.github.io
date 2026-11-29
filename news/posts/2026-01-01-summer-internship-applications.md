@@ -1,7 +1,7 @@
 ---
 title: CABS announced its 2026 Summer Data Science Internship
 category: Internships
-summary: From the archive: the 2026 summer internship invited students to apply their data science skills to drug discovery and development.
+summary: CABS invited students to apply for the summer program in drug discovery and development.
 ---
 The 2026 summer program ran from June 15 to August 15. It combined mentor-guided work on data science projects with a final research poster. Applications for that cohort are closed.
 
