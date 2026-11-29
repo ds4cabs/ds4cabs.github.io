@@ -77,6 +77,21 @@ test('LinkedIn announcements appear in the timeline and keep their source links'
   }
 });
 
+test('News timeline links directly to the matching LinkedIn post when available', () => {
+  const archive = load('news/index.html');
+  const timeline = archive.match(/<section id="timeline"[\s\S]*?<\/section>/)?.[0];
+  assert.ok(timeline);
+  for (const [row] of timeline.matchAll(/<article class="news-row">[\s\S]*?<\/article>/g)) {
+    const slug = row.match(/<h3><a href="([a-z0-9-]+)\/"/)?.[1];
+    assert.ok(slug);
+    const article = load(`news/${slug}/index.html`);
+    const link = article.match(/href="(https:\/\/www\.linkedin\.com\/(?:feed\/update\/urn:li:activity:|posts\/cabsweb_|events\/)[^"<>]+)"/)?.[1];
+    const shortcut = row.match(/class="news-row-link" href="([^"]+)"/)?.[1];
+    assert.equal(shortcut, link, `LinkedIn shortcut should match the article's source: ${slug}`);
+  }
+  assert.match(archive, /href="https:\/\/www\.linkedin\.com\/company\/cabsweb\/"/);
+});
+
 test('winter internship story introduces each confirmed pair using public profiles', () => {
   const article = load('news/2026-11-29-winter-internship/index.html');
   const pairs = [

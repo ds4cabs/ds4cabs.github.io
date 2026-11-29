@@ -12,6 +12,9 @@ ROOT = Path(__file__).resolve().parents[1]
 BASE = 'https://ds4cabs.github.io'
 MARKDOWN = MarkdownIt('commonmark', {'html': False})
 MARKERS = re.compile(r'(?<=<!-- NEWS:START -->)\n.*?\n(?=<!-- NEWS:END -->)', re.S)
+LINKEDIN_SOURCE = re.compile(
+    r'<a href="(https://www\.linkedin\.com/(?:feed/update/urn:li:activity:\d+|posts/cabsweb_[^"<>\s]+|events/[^"<>\s]+))"'
+)
 
 
 def posts():
@@ -49,12 +52,18 @@ def card(post, prefix=''):
 
 def timeline_row(post):
     day = post['date']
+    source = LINKEDIN_SOURCE.search(post['html'])
+    # The URL is already HTML-escaped by MarkdownIt and comes from a public link in the article.
+    shortcut = '' if source is None else (
+        f'\n  <a class="news-row-link" href="{source[1]}" '
+        f'aria-label="LinkedIn source for {escape(post["title"])}">LinkedIn ↗</a>'
+    )
     return f'''<article class="news-row">
   <div class="news-row-meta"><time datetime="{day.isoformat()}">{day:%b} {day.day}, {day.year}</time><span>{escape(post['category'])}</span></div>
-  <div>
+  <div class="news-row-body">
     <h3><a href="{post['slug']}/">{escape(post['title'])}</a></h3>
     <p class="news-summary">{escape(post['summary'])}</p>
-  </div>
+  </div>{shortcut}
 </article>'''
 
 
@@ -133,6 +142,7 @@ def outputs():
     <li><a href="../index.html#projects">DS4CABS open-source projects</a> — Browse software and resources for biopharma.</li>
     <li><a href="https://github.com/ds4cabs/cabs-ai-digital-productivity-series">AI Digital Productivity Series</a> — Find practical AI workflows and learning materials.</li>
     <li><a href="https://www.cabsweb.org/">CABS website</a> — Find society-wide programs, events, and member resources.</li>
+    <li><a href="https://www.linkedin.com/company/cabsweb/">CABS on LinkedIn</a> — Follow the official page for announcements.</li>
   </ul>
 </section>'''
     yield ROOT / 'news/index.html', shell(home, '../', 'News', intro, 'news/', archive, archive=True)

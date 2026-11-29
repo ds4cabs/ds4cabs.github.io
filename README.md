@@ -142,7 +142,7 @@ python3 scripts/generate_news.py
 node --test tests/news.test.js
 ```
 
-Include the source and generated HTML in the same pull request. The news workflow checks that the generated homepage block, archive, and article pages are current. Merging publishes the static files through the site's existing Pages setup; no CMS or separate build service is required. If you remove or rename a source post, remove its obsolete generated `news/<dated-slug>/index.html` as well.
+Include the source and generated HTML in the same pull request. For a matching public LinkedIn announcement or recap, include its direct post or event URL in the article; the first matching link also appears next to the timeline entry. A company or profile URL is not an event source. The news workflow checks that the generated homepage block, archive, and article pages are current. Merging publishes the static files through the site's existing Pages setup; no CMS or separate build service is required. If you remove or rename a source post, remove its obsolete generated `news/<dated-slug>/index.html` as well.
 
 ## Local preview
 
