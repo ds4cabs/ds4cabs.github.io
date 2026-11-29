@@ -1,5 +1,6 @@
 ---
 title: DS4CABS launches its mentor and leadership directory
+resource: https://ds4cabs.github.io/mentor.html
 category: Digital infrastructure
 summary: A central directory makes it easier to find program leaders, mentors, and individual profiles.
 ---

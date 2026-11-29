@@ -1,5 +1,6 @@
 ---
 title: 2025 summer interns present their final projects
+resource: https://www.cabsweb.org/internship/
 category: Internships
 summary: Interns shared their AI and biopharma data science projects at the August 2 presentations.
 ---

@@ -87,9 +87,28 @@ test('News timeline links directly to the matching LinkedIn post when available'
     const article = load(`news/${slug}/index.html`);
     const link = article.match(/href="(https:\/\/www\.linkedin\.com\/(?:feed\/update\/urn:li:activity:|posts\/cabsweb_|events\/)[^"<>]+)"/)?.[1];
     const shortcut = row.match(/class="news-row-link" href="([^"]+)"/)?.[1];
-    assert.equal(shortcut, link, `LinkedIn shortcut should match the article's source: ${slug}`);
+    if (link) {
+      assert.equal(shortcut, link, `LinkedIn shortcut should match the article's source: ${slug}`);
+      assert.match(row, />LinkedIn ↗<\/a>/);
+    } else {
+      assert.equal(shortcut, undefined, `Do not label a fallback LinkedIn: ${slug}`);
+    }
   }
   assert.match(archive, /href="https:\/\/www\.linkedin\.com\/company\/cabsweb\/"/);
+});
+
+test('entries without LinkedIn show a curated public resource from the article', () => {
+  const timeline = load('news/index.html').match(/<section id="timeline"[\s\S]*?<\/section>/)?.[0];
+  assert.ok(timeline);
+  for (const [row] of timeline.matchAll(/<article class="news-row">[\s\S]*?<\/article>/g)) {
+    if (row.includes('>LinkedIn ↗</a>')) continue;
+    const slug = row.match(/<h3><a href="([a-z0-9-]+)\/"/)?.[1];
+    const article = load(`news/${slug}/index.html`);
+    const fallback = row.match(/class="news-row-link news-row-resource" href="(https:\/\/[^"<>]+)"[^>]*>More info ↗<\/a>/)?.[1];
+    assert.ok(fallback, `Missing public resource: ${slug}`);
+    assert.ok(article.includes(`href="${fallback}"`), `Resource not in article: ${slug}`);
+    assert.match(new URL(fallback).hostname, /^(?:www\.cabsweb\.org|www\.biopacificconference\.org|ds4cabs\.github\.io|github\.com)$/);
+  }
 });
 
 test('winter internship story introduces each confirmed pair using public profiles', () => {

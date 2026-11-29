@@ -1,5 +1,6 @@
 ---
 title: CABS welcomes its 2025 summer interns
+resource: https://www.biopacificconference.org/2025-intern-program/
 category: Internships
 summary: The May 31 kickoff brought the summer interns and mentors together to begin their projects.
 ---

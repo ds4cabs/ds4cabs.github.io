@@ -1,5 +1,6 @@
 ---
 title: CABS confirms its first Winter Internship cohort
+resource: https://github.com/ds4cabs/ds4cabs.github.io/issues/12
 category: Internships
 summary: Three mentor–intern pairs are set for December 15–31, 2026.
 featured: true
@@ -44,6 +45,7 @@ CABS introduced its summer data science internship in 2024, pairing students wit
 
 ## Public resources
 
+- **Winter program background:** Read the [original public planning outline](https://github.com/ds4cabs/ds4cabs.github.io/issues/12). It predates the cohort confirmation above.
 - **Meet the community:** Browse the [2026 cohort](https://ds4cabs.github.io/cohort.html?year=2026), the [DS4CABS mentor directory](https://ds4cabs.github.io/mentor.html), and the [2026 summer internship awards recap](https://ds4cabs.github.io/news/2026-09-27-summer-internship-awards/).
 - **Explore past work:** Browse the [DS4CABS project catalog](https://ds4cabs.github.io/#projects) or see how past cohorts worked in the [Summer Internship Program repository](https://github.com/ds4cabs/CABS-Data-Science-Summer-Internship-Program).
 - **Get started on GitHub:** Read GitHub’s guides to [setting up a profile README](https://docs.github.com/en/account-and-profile/how-tos/profile-customization/managing-your-profile-readme) and [opening a pull request](https://docs.github.com/en/pull-requests/how-tos/create-pull-requests/creating-a-pull-request).

@@ -1,5 +1,6 @@
 ---
 title: DS4CABS continues mentor outreach for Summer 2027
+resource: https://github.com/ds4cabs/ds4cabs.github.io/issues/53
 category: Education
 summary: DS4CABS invited prospective mentors to support the next summer data science cohort.
 ---

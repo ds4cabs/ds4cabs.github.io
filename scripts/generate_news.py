@@ -32,11 +32,18 @@ def posts():
                 raise ValueError(f'{source.name}: invalid or duplicate metadata field: {key}')
             fields[key] = value.strip()
         featured = fields.pop('featured', 'false')
+        resource = fields.pop('resource', None)
         if featured not in {'true', 'false'}:
             raise ValueError(f'{source.name}: featured must be true or false')
         if fields.keys() != {'title', 'category', 'summary'} or not body.strip():
             raise ValueError(f'{source.name}: title, category, summary and body are required')
-        yield {**fields, 'featured': featured == 'true', 'slug': source.stem, 'date': date.fromisoformat(source.stem[:10]), 'html': MARKDOWN.render(body)}
+        html = MARKDOWN.render(body)
+        if resource and (
+            not re.fullmatch(r'https://[a-zA-Z0-9.-]+/[^\s"<>]*', resource)
+            or f'<a href="{escape(resource)}"' not in html
+        ):
+            raise ValueError(f'{source.name}: resource must be an HTTPS link in the article body')
+        yield {**fields, 'featured': featured == 'true', 'slug': source.stem, 'date': date.fromisoformat(source.stem[:10]), 'html': html, 'resource': resource}
 
 
 def metadata(post):
@@ -54,10 +61,17 @@ def timeline_row(post):
     day = post['date']
     source = LINKEDIN_SOURCE.search(post['html'])
     # The URL is already HTML-escaped by MarkdownIt and comes from a public link in the article.
-    shortcut = '' if source is None else (
-        f'\n  <a class="news-row-link" href="{source[1]}" '
-        f'aria-label="LinkedIn source for {escape(post["title"])}">LinkedIn ↗</a>'
-    )
+    href, label, extra_class = '', '', ''
+    if source:
+        href, label = source[1], 'LinkedIn'
+    elif post['resource']:
+        href, label, extra_class = escape(post['resource']), 'More info', ' news-row-resource'
+    shortcut = ''
+    if href:
+        shortcut = (
+            f'\n  <a class="news-row-link{extra_class}" href="{href}" '
+            f'aria-label="{label}: {escape(post["title"])}">{label} ↗</a>'
+        )
     return f'''<article class="news-row">
   <div class="news-row-meta"><time datetime="{day.isoformat()}">{day:%b} {day.day}, {day.year}</time><span>{escape(post['category'])}</span></div>
   <div class="news-row-body">
