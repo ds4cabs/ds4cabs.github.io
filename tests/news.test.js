@@ -1,0 +1,34 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+const root = path.resolve(__dirname, '..');
+const load = (p) => fs.readFileSync(path.join(root, p), 'utf8');
+
+test('News replaces Featured in the primary navigation without removing Featured Projects', () => {
+  const home = load('index.html');
+  for (const page of ['index.html', 'mentor.html', 'cohort.html', 'trending.html']) {
+    const nav = load(page).match(/<nav\b[^>]*id="navMenu"[^>]*>[\s\S]*?<\/nav>/)[0];
+    assert.match(nav, /<a href="news\/">News<\/a>/);
+    assert.doesNotMatch(nav, />Featured<\/a>/);
+  }
+  assert.match(home, /id="featured"/);
+});
+
+test('published stories have crawlable pages and are reused in the homepage and archive', () => {
+  const result = spawnSync('python3', ['scripts/generate_news.py', '--check'], { cwd: root, encoding: 'utf8' });
+  assert.equal(result.status, 0, result.error?.message || result.stderr || result.stdout);
+  const home = load('index.html').split('<!-- NEWS:START -->')[1].split('<!-- NEWS:END -->')[0];
+  const archive = load('news/index.html');
+  const posts = [...archive.matchAll(/href="(\d{4}-\d{2}-\d{2}-[a-z0-9-]+)\/"/g)].map((m) => m[1]);
+  assert.ok(posts.length >= 3);
+  assert.deepEqual(posts.map((p) => p.slice(0, 10)), posts.map((p) => p.slice(0, 10)).sort().reverse());
+  assert.deepEqual([...home.matchAll(/href="news\/(\d{4}-\d{2}-\d{2}-[a-z0-9-]+)\/"/g)].map((m) => m[1]), posts.slice(0, 3));
+  for (const slug of posts) {
+    const article = load(`news/${slug}/index.html`);
+    assert.match(article, /<article\b/);
+    assert.ok(article.includes(`https://ds4cabs.github.io/news/${slug}/`));
+    assert.match(article, /href="\.\.\/">All news<\/a>/);
+  }
+});

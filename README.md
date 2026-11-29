@@ -132,6 +132,18 @@ Categories used today:
 `agents`, `rag`, `discovery`, `trials`, `regulatory`, `market`,
 `ds4`, `workshop`, `infrastructure`, `misc`.
 
+## Publishing news
+
+Add a dated Markdown file to `news/posts/` using `YYYY-MM-DD-short-slug.md`. Copy an existing post for the `title`, `category`, and `summary` fields, followed by the article text. Use absolute HTTPS URLs for links and images. Put only approved public material in this repository, even on draft pull requests.
+
+```bash
+python3 -m pip install -r scripts/news-requirements.txt
+python3 scripts/generate_news.py
+node --test tests/news.test.js
+```
+
+Include the source and generated HTML in the same pull request. The news workflow checks that the generated homepage block, archive, and article pages are current. Merging publishes the static files through the site's existing Pages setup; no CMS or separate build service is required. If you remove or rename a source post, remove its obsolete generated `news/<dated-slug>/index.html` as well.
+
 ## Local preview
 
 ```bash

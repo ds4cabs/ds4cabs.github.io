@@ -343,6 +343,27 @@ abbr[title] {
 .section { padding: 90px 0; position: relative; }
 .section-alt { background: var(--bg-soft); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
 .section-head { max-width: 720px; margin: 0 auto 44px; text-align: center; }
+/* News uses the site's existing surfaces, links, and light/dark tokens. */
+.news-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.news-card { min-width: 0; padding: 22px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); }
+.news-card h3 { margin: 0 0 8px; font-size: 1.12rem; }
+.news-card p:last-child { margin-bottom: 0; }
+.news-meta { margin: 0 0 10px; color: var(--text-dim); font-size: .87rem; }
+.news-meta span { color: var(--accent); font-weight: 650; }
+.news-all { text-align: center; margin: 24px 0 0; }
+.news-page { max-width: 860px; }
+.news-heading { margin-bottom: 26px; }
+.news-heading h1, .news-story h1 { font-size: clamp(1.85rem, 5vw, 3.05rem); line-height: 1.16; margin: 0 0 16px; }
+.news-featured { padding: clamp(22px, 5vw, 40px); border-color: var(--border-strong); }
+.news-featured h2 { margin: 0 0 8px; font-size: clamp(1.4rem, 4vw, 2rem); }
+.news-archive { display: grid; gap: 14px; margin-top: 36px; }
+.news-story { margin-top: 30px; overflow-wrap: anywhere; }
+.news-story .news-lede { font-size: 1.15rem; color: var(--text); }
+.news-story p, .news-story li { line-height: 1.7; }
+.news-story img { max-width: 100%; height: auto; }
+.news-story pre { overflow-x: auto; }
+@media (max-width: 730px) { .news-grid { grid-template-columns: 1fr; } }
+
 .section-head h2 { font-size: clamp(1.7rem, 3vw, 2.4rem); margin-bottom: 8px; }
 .section-head p { color: var(--text-dim); font-size: 1.04rem; }
 

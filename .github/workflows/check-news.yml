@@ -1,0 +1,31 @@
+name: Check news pages
+
+on:
+  pull_request:
+    paths:
+      - "index.html"
+      - "news/**"
+      - "scripts/generate_news.py"
+      - "scripts/news-requirements.txt"
+      - "tests/news.test.js"
+      - ".github/workflows/check-news.yml"
+      - "mentor.html"
+      - "cohort.html"
+      - "trending.html"
+
+permissions:
+  contents: read
+
+jobs:
+  check-news:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: python3 -m pip install -r scripts/news-requirements.txt
+      - run: node --test tests/news.test.js
