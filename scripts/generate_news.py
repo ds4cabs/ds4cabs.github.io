@@ -7,6 +7,8 @@ from pathlib import Path
 import re
 
 from markdown_it import MarkdownIt
+from cabs_events import render_events
+from linkedin_archive import render_archive
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = 'https://ds4cabs.github.io'
@@ -129,7 +131,7 @@ def outputs():
     home = (ROOT / 'index.html').read_text(encoding='utf-8')
     news = list(posts())
     if not news: raise ValueError('No posts found in news/posts/')
-    block = '\n<section class="section section-alt" id="news">\n  <div class="container">\n    <header class="section-head"><h2>Latest news</h2><p>Updates from the DS4CABS community.</p></header>\n    <div class="news-grid">\n' + '\n'.join(card(p, 'news/') for p in news[:3]) + '\n    </div>\n    <p class="news-all"><a class="link-arrow" href="news/">All news →</a></p>\n  </div>\n</section>\n'
+    block = '\n<section class="section section-alt" id="news">\n  <div class="container">\n    <header class="section-head"><h2>Latest news</h2><p>Updates from the DS4CABS community.</p></header>\n    <div class="news-grid">\n' + '\n'.join(card(p, 'news/') for p in news[:3]) + '\n    </div>\n    <p class="news-all"><a class="link-arrow" href="news/">All news →</a> · <a href="linkedin/">CABS LinkedIn archive</a> · <a href="events/">CABS events</a></p>\n  </div>\n</section>\n'
     updated, count = MARKERS.subn(lambda _: block, home)
     if count != 1: raise ValueError('Homepage must contain exactly one NEWS marker pair')
     yield ROOT / 'index.html', updated
@@ -156,10 +158,13 @@ def outputs():
     <li><a href="../index.html#projects">DS4CABS open-source projects</a> — Browse software and resources for biopharma.</li>
     <li><a href="https://github.com/ds4cabs/cabs-ai-digital-productivity-series">AI Digital Productivity Series</a> — Find practical AI workflows and learning materials.</li>
     <li><a href="https://www.cabsweb.org/">CABS website</a> — Find society-wide programs, events, and member resources.</li>
-    <li><a href="https://www.linkedin.com/company/cabsweb/">CABS on LinkedIn</a> — Follow the official page for announcements.</li>
+    <li><a href="../events/">CABS events</a> — Browse upcoming, recent, and other public event posts.</li>
+    <li><a href="../linkedin/">CABS LinkedIn archive</a> — Browse saved posts, or <a href="https://www.linkedin.com/company/cabsweb/">follow CABS on LinkedIn</a> for new announcements.</li>
   </ul>
 </section>'''
     yield ROOT / 'news/index.html', shell(home, '../', 'News', intro, 'news/', archive, archive=True)
+    yield ROOT / 'linkedin/index.html', shell(home, '../', 'CABS LinkedIn archive', 'A dated index of saved posts from the CABS LinkedIn Page.', 'linkedin/', render_archive())
+    yield ROOT / 'events/index.html', shell(home, '../', 'CABS events', 'Upcoming, recent and other public CABS event posts.', 'events/', render_events())
     for post in news:
         slug = post['slug']
         article = f'<p><a class="link-arrow" href="../">All news</a></p>\n<article class="news-story">{metadata(post)}\n<h1>{escape(post["title"])}</h1>\n<p class="news-lede">{escape(post["summary"])}</p>\n{post["html"]}</article>'

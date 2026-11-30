@@ -6,6 +6,38 @@ const { spawnSync } = require('node:child_process');
 const root = path.resolve(__dirname, '..');
 const load = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 
+test('LinkedIn archive indexes each saved public post once, newest first', () => {
+  assert.match(load('index.html'), /href="linkedin\/">CABS LinkedIn archive/);
+  const html = load('linkedin/index.html');
+  const entries = JSON.parse(load('linkedin/posts.json'));
+  const links = [...html.matchAll(/<a href="(https:\/\/www\.linkedin\.com\/feed\/update\/urn:li:activity:\d+)"/g)].map(m => m[1]);
+  assert.ok(entries.length > 0);
+  assert.deepEqual(links, entries.map(p => p.url));
+  assert.equal(new Set(links).size, links.length);
+  const dates = [...html.matchAll(/<time datetime="([\d-]+)"/g)].map(m => m[1]);
+  assert.deepEqual(dates, entries.map(p => p.date));
+  assert.deepEqual(dates, [...dates].sort().reverse());
+  for (const entry of entries) assert.deepEqual(Object.keys(entry).sort(), ['date', 'title', 'url']);
+  assert.match(html, /href="https:\/\/www\.linkedin\.com\/company\/cabsweb\/"/);
+  assert.match(html, /not a live feed/i);
+  assert.doesNotMatch(html, /\/admin\/page-posts\/|mailto:/);
+});
+
+test('CABS event index lists every distinct public event post in its source section', () => {
+  assert.ok(load('index.html').includes('href="events/">CABS events'));
+  const page = load('events/index.html');
+  const { posts: entries } = JSON.parse(load('events/posts.json'));
+  const links = [...page.matchAll(/<a href="(https:\/\/www\.cabsweb\.org\/events\/\d+\/[^"<>]+)"/g)].map(m => m[1]);
+  assert.deepEqual(links, entries.map(p => p.url));
+  assert.equal(new Set(links.map(u => new URL(u).pathname.split('/')[2])).size, entries.length);
+  for (const [section, title] of [['upcoming', 'Upcoming events'], ['recent', 'Recent events'], ['other', 'More event posts']]) {
+    const group = page.match(new RegExp(`<section[^>]*aria-labelledby="${section}"[\\s\\S]*?<\\/section>`))?.[0];
+    assert.ok(group?.includes(title));
+    const urls = [...group.matchAll(/<a href="(https:\/\/www\.cabsweb\.org\/events\/\d+\/[^"<>]+)"/g)].map(m => m[1]);
+    assert.deepEqual(urls, entries.filter(p => p.section === section).map(p => p.url));
+  }
+});
+
 test('News replaces Featured in the primary navigation without removing Featured Projects', () => {
   const home = load('index.html');
   for (const page of ['index.html', 'mentor.html', 'cohort.html', 'trending.html']) {

@@ -144,6 +144,30 @@ node --test tests/news.test.js
 
 Include the source and generated HTML in the same pull request. For a matching public LinkedIn announcement or recap, include its direct post or event URL in the article; the first matching link also appears next to the timeline entry. A company or profile URL is not an event source. When there is no matching LinkedIn post, set `resource:` to a verified public HTTPS link already in the article body; it appears as “More info” in the timeline. The news workflow checks that the generated homepage block, archive, and article pages are current. Merging publishes the static files through the site's existing Pages setup; no CMS or separate build service is required. If you remove or rename a source post, remove its obsolete generated `news/<dated-slug>/index.html` as well.
 
+## Update the CABS LinkedIn archive
+
+The `/linkedin/` page is a dated index, not a live feed. Import a refreshed directory of saved CABS Page Markdown notes, then rebuild:
+
+```sh
+python3 scripts/linkedin_archive.py /path/to/saved-linkedin-notes
+python3 scripts/generate_news.py
+node --test tests/news.test.js
+```
+
+The importer merges by public post permalink, retaining older items no longer in the latest snapshot. It writes only dates, shortened titles and public permalinks to `linkedin/posts.json`. Do not commit raw exports, analytics, or admin URLs. Review any new entries before publishing.
+
+## Update the CABS event index
+
+Refresh the public CABS homepage tabs and Events & News listing, then rebuild:
+
+```sh
+uv run --no-project --with beautifulsoup4 python scripts/cabs_events.py
+python3 scripts/generate_news.py
+node --test tests/news.test.js
+```
+
+The index shows a dated snapshot, preserves the source ordering within sections, and deduplicates by official event ID.
+
 ## Local preview
 
 ```bash
