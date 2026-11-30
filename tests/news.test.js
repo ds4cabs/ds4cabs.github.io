@@ -38,6 +38,16 @@ test('CABS event index lists every distinct public event post in its source sect
   }
 });
 
+test('homepage footer groups links into short lists and includes both CABS indexes', () => {
+  const footer = load('index.html').match(/<footer\b[\s\S]*?<\/footer>/)?.[0];
+  assert.ok(footer);
+  const groups = [...footer.matchAll(/<nav\b[\s\S]*?<\/nav>/g)].map(m => m[0]);
+  assert.equal(groups.length, 5);
+  for (const group of groups) assert.ok((group.match(/<a href=/g) || []).length <= 3);
+  assert.ok(footer.includes('href="events/"') && footer.includes('href="linkedin/"'));
+  assert.equal((footer.match(/>Mentors<\/a>/g) || []).length, 1);
+});
+
 test('News replaces Featured in the primary navigation without removing Featured Projects', () => {
   const home = load('index.html');
   for (const page of ['index.html', 'mentor.html', 'cohort.html', 'trending.html']) {

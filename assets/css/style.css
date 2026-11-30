@@ -832,15 +832,19 @@ main.section:has(.news-jump) { padding-block: clamp(32px, 5vw, 58px); }
   padding: 56px 0 36px;
 }
 .footer-inner {
-  display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 32px;
+  display: grid; grid-template-columns: minmax(0, 1.7fr) repeat(5, minmax(0, 1fr)); gap: 24px 16px;
 }
 .footer-inner nav { display: flex; flex-direction: column; gap: 8px; }
 .footer-inner h4 { font-size: .8rem; text-transform: uppercase; letter-spacing: .12em; color: var(--text-mute); margin-bottom: 8px; }
 .footer-inner a { color: var(--text-dim); font-size: .92rem; }
 .footer-inner a:hover { color: var(--text); }
 .footer-note { color: var(--text-mute); font-size: .82rem; margin-top: 16px; max-width: 44ch; }
-@media (max-width: 700px) {
-  .footer-inner { grid-template-columns: 1fr; }
+@media (max-width: 1000px) {
+  .footer-inner { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .footer-brand { grid-column: 1 / -1; }
+}
+@media (max-width: 540px) {
+  .footer-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* ---------- subtle entrance ---------- */
