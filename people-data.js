@@ -1266,6 +1266,7 @@ window.DS4CABS_PEOPLE = [
     "affiliation": "McGill University",
     "github": "https://github.com/David-He-1998",
     "linkedin": "https://www.linkedin.com/in/ziwei-he-639a383a4/",
+    "headshot": "assets/img/people/ziwei-he.jpg",
     "profile": "people/ziwei-he.html",
     "id": "ziwei-he-2026",
     "active": true
