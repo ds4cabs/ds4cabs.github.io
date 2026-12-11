@@ -1197,6 +1197,7 @@ window.DS4CABS_PEOPLE = [
     "major": "Mathematics and Computer Science",
     "affiliation": "University of Ghana",
     "github": "https://github.com/Esi-Twi",
+    "headshot": "assets/img/people/esi-twi-tawiah.jpeg",
     "linkedin": "https://www.linkedin.com/in/esi-twi-tawiah",
     "profile": "people/esi-twi-tawiah.html",
     "id": "esi-twi-tawiah-2026",
