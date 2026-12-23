@@ -2,6 +2,13 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 
 const { buildPeopleViews } = require('../assets/js/people-registry.js');
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.join(__dirname, '..');
+const readJSON = file => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
+const htmlFiles = dir => fs.readdirSync(path.join(root, dir))
+  .filter(name => name.endsWith('.html') && name !== 'profile-template.html').sort();
+const ids = rows => rows.map(p => p.id).sort();
 
 test('buildPeopleViews derives every page roster from one registry', () => {
   const people = [
@@ -26,32 +33,50 @@ test('buildPeopleViews derives every page roster from one registry', () => {
 });
 
 test('the production registry contains every roster and profile page', () => {
-  const fs = require('node:fs');
-  const path = require('node:path');
-  const registryPath = path.join(__dirname, '..', 'people.json');
-  const people = JSON.parse(fs.readFileSync(registryPath, 'utf8'));
-  const views = buildPeopleViews(people, 2026);
+  const people = readJSON('people.json');
+  const base = readJSON('assets/data/people-base.json');
+  const byId = new Map(people.map(p => [p.id, p]));
+  assert.equal(byId.size, people.length, 'Duplicate registry ID');
+  assert.ok(people.every(p => p.id), 'Missing registry ID');
+  for (const entry of base) {
+    const record = byId.get(entry.id);
+    assert.ok(record, 'Missing baseline record: ' + entry.id);
+    assert.equal(record.type, entry.type, entry.id);
+    assert.equal(record.active !== false, entry.active !== false, entry.id);
+    if (entry.type === 'mentee') assert.equal(record.year, entry.year, entry.id);
+  }
+  const baseIds = new Set(ids(base));
+  for (const p of people) {
+    assert.ok(baseIds.has(p.id) || p.profile, 'Unmatched registry record: ' + p.id);
+  }
 
-  assert.equal(people.length, 79);
-  assert.equal(new Set(people.map(person => person.id)).size, people.length);
-  assert.equal(views.homepage.leadership.length, 3);
-  assert.equal(views.homepage.mentors.length, 16);
-  assert.equal(views.homepage.mentees.length, 34);
-  assert.equal(views.mentorPage.leadership.length, 3);
-  assert.equal(views.mentorPage.admins.length, 9);
-  assert.equal(views.mentorPage.mentors.length, 7);
+  const year = 2026; // Explicit cohort under test, independent of its size.
+  const views = buildPeopleViews(people, year);
+  const active = people.filter(p => p.active !== false);
+  const byType = type => active.filter(p => p.type === type);
+  const leaders = byType('leader');
+  const admins = byType('admin');
+  const mentors = byType('mentor');
+  const mentees = byType('mentee');
+  assert.deepEqual(ids(views.homepage.leadership), ids(leaders));
+  assert.deepEqual(ids(views.homepage.mentors), ids([...mentors, ...admins]));
+  assert.deepEqual(ids(views.homepage.mentees), ids(mentees.filter(p => p.year === year)));
+  assert.deepEqual(ids(views.mentorPage.leadership), ids(leaders));
+  assert.deepEqual(ids(views.mentorPage.admins), ids(admins));
+  assert.deepEqual(ids(views.mentorPage.mentors), ids(mentors));
   for (const name of ['Quinn Leng', 'Ying Yang', 'Alexander Wu']) {
     assert.ok(views.mentorPage.mentors.some(person => person.name === name), `${name} is not in the mentor-only section`);
     assert.ok(!views.mentorPage.admins.some(person => person.name === name), `${name} is still in the admin section`);
   }
-  assert.equal(views.cohorts[2025].length, 22);
-  assert.equal(views.cohorts[2024].length, 2);
+  const years = [...new Set(mentees.map(p => String(p.year)))].sort();
+  assert.deepEqual(Object.keys(views.cohorts).sort(), years);
+  for (const key of years) {
+    assert.deepEqual(ids(views.cohorts[key]), ids(mentees.filter(p => p.year === Number(key))), key);
+  }
 
-  const profileFiles = fs.readdirSync(path.join(__dirname, '..', 'people'))
-    .filter(name => name.endsWith('.html') && name !== 'profile-template.html')
-    .map(name => `people/${name}`);
+  const profileFiles = htmlFiles('people').map(name => 'people/' + name);
   const registeredProfiles = new Set(people.map(person => person.profile).filter(Boolean));
-  assert.deepEqual([...registeredProfiles].sort(), [...profileFiles].sort());
+  assert.deepEqual([...registeredProfiles].sort(), profileFiles);
 
   const baixue = people.filter(person => person.name === 'Baixue Zhang (Doris)');
   assert.equal(baixue.length, 2);
@@ -65,8 +90,7 @@ test('the production registry contains every roster and profile page', () => {
     assert.ok(person.linkedin || person.linkedin_status, `${person.name} is missing LinkedIn information`);
   }
 
-  const currentMentors = people.filter(person => person.active !== false && ['leader', 'admin', 'mentor'].includes(person.type));
-  assert.equal(currentMentors.length, 19);
+  const currentMentors = [...leaders, ...admins, ...mentors];
   for (const person of currentMentors) {
     assert.ok(person.affiliation, `${person.name} is missing a current professional affiliation`);
     assert.match(person.linkedin || '', /^https:\/\/(www\.)?linkedin\.com\/in\//, `${person.name} is missing a LinkedIn profile`);
@@ -76,9 +100,6 @@ test('the production registry contains every roster and profile page', () => {
 });
 
 test('every page that renders cards loads the people registry helper before main.js', () => {
-  const fs = require('node:fs');
-  const path = require('node:path');
-  const root = path.join(__dirname, '..');
   const pages = fs.readdirSync(root, { recursive: true })
     .filter(name => name.endsWith('.html'))
     .map(name => path.join(root, name))
@@ -95,8 +116,6 @@ test('every page that renders cards loads the people registry helper before main
 });
 
 test('main.js loads people.json and builds page views from the registry', () => {
-  const fs = require('node:fs');
-  const path = require('node:path');
   const source = fs.readFileSync(path.join(__dirname, '..', 'assets', 'js', 'main.js'), 'utf8');
 
   assert.match(source, /new URL\("\.\.\/\.\.\/people\.json"/);
@@ -107,9 +126,6 @@ test('main.js loads people.json and builds page views from the registry', () => 
 });
 
 test('generated people-data.js mirrors people.json for file previews', () => {
-  const fs = require('node:fs');
-  const path = require('node:path');
-  const root = path.join(__dirname, '..');
   const people = JSON.parse(fs.readFileSync(path.join(root, 'people.json'), 'utf8'));
   const script = fs.readFileSync(path.join(root, 'people-data.js'), 'utf8');
   const mirrored = JSON.parse(script.replace(/^window\.DS4CABS_PEOPLE = /, '').replace(/;\s*$/, ''));
@@ -121,7 +137,6 @@ test('generated people-data.js mirrors people.json for file previews', () => {
 });
 
 test('projects.js contains cohort metadata but no duplicated person rosters', () => {
-  const path = require('node:path');
   const projectsPath = path.join(__dirname, '..', 'assets', 'js', 'projects.js');
   global.window = {};
   delete require.cache[require.resolve(projectsPath)];
@@ -137,26 +152,23 @@ test('projects.js contains cohort metadata but no duplicated person rosters', ()
 });
 
 test('role README files are generated from people.json', () => {
-  const fs = require('node:fs');
-  const path = require('node:path');
   const { spawnSync } = require('node:child_process');
   const script = path.join(__dirname, '..', 'scripts', 'generate_people_readmes.py');
   const result = spawnSync('python3', [script, '--check'], { encoding: 'utf8' });
   assert.equal(result.status, 0, result.stdout + result.stderr);
   const readme = fs.readFileSync(path.join(__dirname, '..', 'people', 'README.md'), 'utf8');
   const dataRows = readme.split('\n').filter(line => /^\| [^|-]/.test(line) && !line.startsWith('| Person'));
-  assert.equal(dataRows.length, 55);
+  const links = dataRows.map(row => row.split('|').at(-2).trim()).sort();
+  const expected = htmlFiles('people').map(name => '[View](https://ds4cabs.github.io/people/' + name + ')');
+  assert.deepEqual(links, expected, 'Expected one directory link for each permanent page');
   assert.ok(dataRows.every(line => !line.includes('| — |')), 'people table contains a silent blank cell');
 });
 
 test('people folder provides the template and every permanent profile carries registration metadata', () => {
-  const fs = require('node:fs');
-  const path = require('node:path');
-  const root = path.join(__dirname, '..');
   const directory = 'people';
   assert.ok(fs.existsSync(path.join(root, directory, 'profile-template.html')), 'people template is missing');
-  const profiles = fs.readdirSync(path.join(root, directory)).filter(name => name.endsWith('.html') && name !== 'profile-template.html');
-  assert.equal(profiles.length, 55);
+  const profiles = htmlFiles(directory);
+  assert.ok(profiles.length > 0, 'No permanent profiles found');
   for (const name of profiles) {
     const html = fs.readFileSync(path.join(root, directory, name), 'utf8');
     assert.match(html, /<meta name="ds4cabs-name" content="[^"]+"\s*\/?>/, `${directory}/${name} is missing ds4cabs-name`);
@@ -174,23 +186,27 @@ test('people folder provides the template and every permanent profile carries re
 });
 
 test('current-year role folders contain generated redirects to permanent people profiles', () => {
-  const fs = require('node:fs');
-  const path = require('node:path');
-  const root = path.join(__dirname, '..');
-  const expected = { mentor: 7, admin: 4, mentee: 34 };
-  for (const [directory, count] of Object.entries(expected)) {
-    const files = fs.readdirSync(path.join(root, directory)).filter(name => name.endsWith('.html') && name !== 'profile-template.html');
-    assert.equal(files.length, count, `${directory} redirect count`);
+  const active = readJSON('people.json').filter(p => p.active !== false);
+  const year = Math.max(...active.filter(p => p.type === 'mentee').map(p => p.year));
+  assert.ok(Number.isInteger(year), 'Missing current mentee year');
+  const groups = {
+    mentor: p => p.type === 'mentor' || p.type === 'admin',
+    admin: p => p.type === 'leader' || p.type === 'admin',
+    mentee: p => p.type === 'mentee' && p.year === year
+  };
+  for (const [directory, belongs] of Object.entries(groups)) {
+    const targets = new Set(active.filter(p => p.profile && belongs(p)).map(p => p.profile));
+    const files = htmlFiles(directory);
+    assert.deepEqual(files.map(name => 'people/' + name), [...targets].sort(), directory);
     for (const name of files) {
       const html = fs.readFileSync(path.join(root, directory, name), 'utf8');
-      assert.match(html, /http-equiv="refresh" content="0; url=\.\.\/people\//, `${directory}/${name} is not a people redirect`);
+      const target = html.match(/http-equiv="refresh" content="0; url=([^"]+)"/)?.[1];
+      assert.equal(target, '../people/' + name, directory + '/' + name);
     }
   }
 });
 
 test('GitHub Actions validates profile uploads and regenerates the public registry', () => {
-  const fs = require('node:fs');
-  const path = require('node:path');
   const workflow = path.join(__dirname, '..', '.github', 'workflows', 'sync-people.yml');
   assert.ok(fs.existsSync(workflow), 'sync-people workflow is missing');
   const source = fs.readFileSync(workflow, 'utf8');
@@ -201,12 +217,13 @@ test('GitHub Actions validates profile uploads and regenerates the public regist
   assert.match(source, /git push/);
 });
 
-test('all three 2026 winter interns have public profiles and mentee shortcuts', () => {
-  const fs = require('node:fs');
-  const path = require('node:path');
-  const root = path.join(__dirname, '..');
-  const people = JSON.parse(fs.readFileSync(path.join(root, 'people.json'), 'utf8'));
+test('all three 2026 winter interns retain permanent profiles and appropriate shortcuts', () => {
+  const people = readJSON('people.json');
   const cohort = buildPeopleViews(people, 2026).cohorts[2026];
+  const activeMentees = people.filter(p => p.type === 'mentee' && p.active !== false);
+  const currentYear = Math.max(...activeMentees.map(p => p.year));
+  const currentProfiles = new Set(activeMentees
+    .filter(p => p.year === currentYear && p.profile).map(p => p.profile));
   const expected = {
     'akshaya-marri': 'Akshaya Marri',
     'esi-twi-tawiah': 'Esi Twi Tawiah',
@@ -223,7 +240,12 @@ test('all three 2026 winter interns have public profiles and mentee shortcuts', 
     const html = fs.readFileSync(path.join(root, profile), 'utf8');
     assert.match(html, /2026 Winter Intern/);
     assert.doesNotMatch(html, /mailto:|drive\.google\.com|ds4cabs-email/);
-    const redirect = fs.readFileSync(path.join(root, 'mentee', `${slug}.html`), 'utf8');
-    assert.ok(redirect.includes(`url=../${profile}"`), `${name} shortcut points to the wrong profile`);
+    const redirectPath = path.join(root, 'mentee', `${slug}.html`);
+    if (currentProfiles.has(profile)) {
+      const redirect = fs.readFileSync(redirectPath, 'utf8');
+      assert.ok(redirect.includes(`url=../${profile}"`), `${name} shortcut points to the wrong profile`);
+    } else {
+      assert.ok(!fs.existsSync(redirectPath), `${name} has a stale historical shortcut`);
+    }
   }
 });
