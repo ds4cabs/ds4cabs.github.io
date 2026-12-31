@@ -84,12 +84,16 @@ communications, or evaluation. Someone who only advises interns should use
 | 5 | Replace the visible title, affiliation, biography, and program-contribution text. Metadata and visible content must agree. |
 | 6 | Create a branch, commit the one profile file (and headshot when needed), and submit a pull request. |
 
+### Verify a new mentor's affiliation
+
+Maintainers record affiliation verification for every active mentor, admin, and leader in [`assets/data/people-base.json`](assets/data/people-base.json). Each record needs the person's name, role, type, affiliation, LinkedIn URL, a unique id, `active: true`, `affiliation_source` (the HTTPS page used to verify the affiliation, such as LinkedIn, an institutional page, or a professional homepage), and `affiliation_verified` (`YYYY-MM-DD`). Contributors still submit only their profile page and optional headshot.
+
 ### Update an existing person
 
 | Change needed | File and field to update |
 |---|---|
 | Move between Program leadership, Admin & mentors, and Mentors | Change `ds4cabs-type` and `ds4cabs-role` in the person's permanent `people/*.html` file. |
-| Update employer or school | Change `ds4cabs-affiliation` and the visible affiliation text. Use the person's current LinkedIn information. |
+| Update employer or school | Change `ds4cabs-affiliation` and the visible affiliation text. Verify the new affiliation from LinkedIn, an institutional page, or a professional homepage, then update `affiliation`, `affiliation_source`, and `affiliation_verified` in `assets/data/people-base.json`. |
 | Update program year | Change `ds4cabs-year` to the year of participation or service. |
 | Update GitHub or LinkedIn | Change `ds4cabs-github` or `ds4cabs-linkedin` and the matching visible button. |
 | Update biography or contribution | Edit the visible **About** and **Program contribution or interests** sections. |

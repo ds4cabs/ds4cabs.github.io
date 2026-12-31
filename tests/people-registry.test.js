@@ -94,8 +94,30 @@ test('the production registry contains every roster and profile page', () => {
   for (const person of currentMentors) {
     assert.ok(person.affiliation, `${person.name} is missing a current professional affiliation`);
     assert.match(person.linkedin || '', /^https:\/\/(www\.)?linkedin\.com\/in\//, `${person.name} is missing a LinkedIn profile`);
-    assert.equal(person.affiliation_source, person.linkedin, `${person.name} affiliation is not sourced to LinkedIn`);
-    assert.equal(person.affiliation_verified, '2026-10-25', `${person.name} affiliation lacks a verification date`);
+    let affiliationSource;
+    try {
+      affiliationSource = new URL(person.affiliation_source);
+    } catch {
+      affiliationSource = null;
+    }
+    assert.ok(
+      affiliationSource && affiliationSource.protocol === 'https:' && affiliationSource.hostname,
+      `${person.name} affiliation lacks an HTTPS source`
+    );
+    const verified = person.affiliation_verified;
+    assert.equal(typeof verified, 'string', `${person.name} affiliation lacks a verification date`);
+    assert.match(verified, /^\d{4}-\d{2}-\d{2}$/, `${person.name} affiliation lacks a verification date`);
+    const verifiedDate = new Date(`${verified}T00:00:00Z`);
+    assert.ok(!Number.isNaN(verifiedDate.getTime()), `${person.name} affiliation verification date is not a real calendar date`);
+    assert.equal(
+      verifiedDate.toISOString().slice(0, 10),
+      verified,
+      `${person.name} affiliation verification date is not a real calendar date`
+    );
+    assert.ok(
+      verified <= new Date().toISOString().slice(0, 10),
+      `${person.name} affiliation verification date is in the future`
+    );
   }
 });
 
