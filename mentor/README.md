@@ -20,5 +20,6 @@ Current mentor and admin directory. Permanent profile pages live in [`people/`](
 | Zhiqing Wang | Admin & Mentor | 10x Genomics | — | [Profile](https://www.linkedin.com/in/zhiqing-wang-5a95b568) | — |
 | Le Cai | Admin & Mentor | A&P Inphatec, LLC | — | [Profile](https://www.linkedin.com/in/le-cai-60962011a) | — |
 | Jingyuan Huang | Admin & Mentor | ArachnidWorks | — | [Profile](https://www.linkedin.com/in/jingyuan-huang-2a0955198) | — |
+| Xin (James) Guo | Mentor | Shanghai Academy of Artificial Intelligence for Science (SAIS) | [@jamesguoxin](https://github.com/jamesguoxin) | [Profile](https://www.linkedin.com/in/xinjamesguo89/) | [View](https://ds4cabs.github.io/people/xin-guo.html) |
 
 > Generated from [`people.json`](../people.json) by `python3 scripts/generate_people_readmes.py`.

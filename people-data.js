@@ -1177,6 +1177,26 @@ window.DS4CABS_PEOPLE = [
     "github": "https://github.com/minjikim65"
   },
   {
+    "name": "Xin (James) Guo",
+    "role": "Mentor",
+    "year": 2027,
+    "affiliation": "Shanghai Academy of Artificial Intelligence for Science (SAIS)",
+    "github": "https://github.com/jamesguoxin",
+    "id": "xin-guo-mentor",
+    "type": "mentor",
+    "active": true,
+    "linkedin": "https://www.linkedin.com/in/xinjamesguo89/",
+    "affiliation_source": "https://jamesguoxin.github.io/",
+    "affiliation_verified": "2026-12-30",
+    "headshot": "https://jamesguoxin.github.io/img/photo.JPG",
+    "interests": [
+      "RNA foundation models",
+      "siRNA design",
+      "Reproducible research"
+    ],
+    "profile": "people/xin-guo.html"
+  },
+  {
     "name": "Akshaya Marri",
     "role": "Winter Intern",
     "type": "mentee",
