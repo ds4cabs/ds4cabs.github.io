@@ -1205,6 +1205,7 @@ window.DS4CABS_PEOPLE = [
     "affiliation": "Biotechnology undergraduate",
     "github": "https://github.com/marriakshaya",
     "linkedin": "https://www.linkedin.com/in/akshayamarri",
+    "headshot": "assets/img/people/akshaya-marri.jpg",
     "profile": "people/akshaya-marri.html",
     "id": "akshaya-marri-2026",
     "active": true
